@@ -35470,4 +35470,6 @@ with pkgs;
   honeyvent = callPackage ../servers/tracing/honeycomb/honeyvent { };
 
   mictray = callPackage ../tools/audio/mictray { };
+
+  acarsdec = callPackage ../applications/radio/acarsdec { };
 }
