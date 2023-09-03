@@ -30,7 +30,8 @@ let
     prosodyctl deluser cthon98@example.com
     prosodyctl deluser azurediamond@example.com
   '';
-in import ../make-test-python.nix {
+in
+import ../make-test-python.nix {
   name = "prosody";
   nodes = {
     client = { nodes, pkgs, config, ... }: {
@@ -84,7 +85,7 @@ in import ../make-test-python.nix {
     # Check with sqlite storage
     start_all()
     server.wait_for_unit("prosody.service")
-    server.succeed('prosodyctl status | grep "Prosody is running"')
+    server.succeed('systemctl is-active prosody | grep "active"')
 
     server.succeed("create-prosody-users")
     client.succeed("send-message")
