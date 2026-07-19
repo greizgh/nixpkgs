@@ -204,15 +204,21 @@ in
 
   config =
     let
-      generatedSettings = settingsFormat.generate "reaction.yml" cfg.settings;
-      settingsDir = pkgs.runCommand "reaction-settings-dir" { } ''
-        mkdir -p $out
-        ${concatMapStringsSep "\n" (file: ''
-          filename=$(basename "${file}")
-          ln -s "${file}" "$out/$filename"
-        '') cfg.settingsFiles}
-        ln -s ${generatedSettings} $out/reaction.yml
-      '';
+      namedSettingsFiles = builtins.map
+        (file: {
+          name = builtins.unsafeDiscardStringContext (builtins.baseNameOf file);
+          path = file;
+        })
+        cfg.settingsFiles;
+
+      generatedSettings = [
+        {
+          name = "reaction.yml";
+          path = settingsFormat.generate "reaction.yml" cfg.settings;
+        }
+      ];
+
+      settingsDir = pkgs.linkFarm "reaction.d" (namedSettingsFiles ++ generatedSettings);
     in
     mkIf cfg.enable {
       assertions = [
